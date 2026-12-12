@@ -1,0 +1,8 @@
+{
+  "pytest_exit_code": 0,
+  "pytest_summary": "13 passed in 8.59s",
+  "browser": {
+    "errors": [],
+    "screens": 3
+  }
+}

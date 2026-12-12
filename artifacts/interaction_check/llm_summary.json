@@ -1,0 +1,17 @@
+{
+  "main_agent": {
+    "calls": 9,
+    "seconds": 60.43442430000141,
+    "errors": 0
+  },
+  "algorithms": {
+    "calls": 3,
+    "seconds": 14.064811500007636,
+    "errors": 0
+  },
+  "evaluation": {
+    "calls": 2,
+    "seconds": 12.028937600000063,
+    "errors": 0
+  }
+}

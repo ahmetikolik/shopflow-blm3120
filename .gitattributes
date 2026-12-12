@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.pdf binary
+*.png binary
+*.joblib binary
+*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

@@ -1,0 +1,12 @@
+{
+  "fraction": 1.0,
+  "completed": [
+    "transform",
+    "filter",
+    "features",
+    "outliers",
+    "algorithms",
+    "evaluation"
+  ],
+  "status": "finished"
+}

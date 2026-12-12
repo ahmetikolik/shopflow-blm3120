@@ -1,0 +1,15 @@
+{
+  "rows_before": 12330,
+  "invalid_removed": 0,
+  "duplicates_removed": 125,
+  "rows_after": 12205,
+  "train_rows": 9764,
+  "test_rows": 2441,
+  "seed": 42,
+  "train_positive": 1526,
+  "test_positive": 382,
+  "split_sha256": "edee0fd672cd5600f7f2d046cdd67cc7afff61d01f189320ba6b0ddcbf8587f6",
+  "selected_training_rows": 9764,
+  "training_fraction": 1.0,
+  "tool_seconds": 0.03494920000230195
+}

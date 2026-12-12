@@ -1,0 +1,157 @@
+{
+  "status": "passed",
+  "runs": [
+    {
+      "fraction": 0.1,
+      "folder": "C:\\Users\\ahmet\\Desktop\\bil erisim arama motorlari\\purchase_agents\\artifacts\\live_verification\\size_0.1",
+      "status": "finished",
+      "llm": {
+        "main_agent": {
+          "calls": 12,
+          "seconds": 50.50925940001616,
+          "errors": 0
+        },
+        "transform": {
+          "calls": 2,
+          "seconds": 6.223849199996039,
+          "errors": 0
+        },
+        "filter": {
+          "calls": 2,
+          "seconds": 5.798563299998932,
+          "errors": 0
+        },
+        "features": {
+          "calls": 2,
+          "seconds": 4.3237315000078524,
+          "errors": 0
+        },
+        "outliers": {
+          "calls": 2,
+          "seconds": 4.660286300000735,
+          "errors": 0
+        },
+        "algorithms": {
+          "calls": 2,
+          "seconds": 6.736948899997515,
+          "errors": 0
+        },
+        "evaluation": {
+          "calls": 2,
+          "seconds": 5.626024899996992,
+          "errors": 0
+        }
+      },
+      "agent_seconds": {
+        "transform": 6.308992999998736,
+        "filter": 5.868104200002563,
+        "features": 4.356744700002309,
+        "outliers": 4.677478099998552,
+        "algorithms": 7.807721899996977,
+        "evaluation": 5.728122799999255
+      }
+    },
+    {
+      "fraction": 0.5,
+      "folder": "C:\\Users\\ahmet\\Desktop\\bil erisim arama motorlari\\purchase_agents\\artifacts\\live_verification\\size_0.5",
+      "status": "finished",
+      "llm": {
+        "main_agent": {
+          "calls": 12,
+          "seconds": 54.88880340000469,
+          "errors": 0
+        },
+        "transform": {
+          "calls": 2,
+          "seconds": 6.093150800006697,
+          "errors": 0
+        },
+        "filter": {
+          "calls": 2,
+          "seconds": 5.755803200001537,
+          "errors": 0
+        },
+        "features": {
+          "calls": 2,
+          "seconds": 4.721137900000031,
+          "errors": 0
+        },
+        "outliers": {
+          "calls": 2,
+          "seconds": 5.321821799996542,
+          "errors": 0
+        },
+        "algorithms": {
+          "calls": 2,
+          "seconds": 6.525520199997118,
+          "errors": 0
+        },
+        "evaluation": {
+          "calls": 2,
+          "seconds": 6.573363100003917,
+          "errors": 0
+        }
+      },
+      "agent_seconds": {
+        "transform": 6.16290769999614,
+        "filter": 5.807776499997999,
+        "features": 4.7654736999975285,
+        "outliers": 5.341261000001396,
+        "algorithms": 8.135953500001051,
+        "evaluation": 6.713497400000051
+      }
+    },
+    {
+      "fraction": 1.0,
+      "folder": "C:\\Users\\ahmet\\Desktop\\bil erisim arama motorlari\\purchase_agents\\artifacts\\live_verification\\size_1.0",
+      "status": "finished",
+      "llm": {
+        "main_agent": {
+          "calls": 12,
+          "seconds": 42.31981010000163,
+          "errors": 0
+        },
+        "transform": {
+          "calls": 2,
+          "seconds": 8.864558399996895,
+          "errors": 0
+        },
+        "filter": {
+          "calls": 2,
+          "seconds": 5.648019300009764,
+          "errors": 0
+        },
+        "features": {
+          "calls": 2,
+          "seconds": 4.583374900001218,
+          "errors": 0
+        },
+        "outliers": {
+          "calls": 2,
+          "seconds": 4.869603400002234,
+          "errors": 0
+        },
+        "algorithms": {
+          "calls": 2,
+          "seconds": 6.4815368999989005,
+          "errors": 0
+        },
+        "evaluation": {
+          "calls": 2,
+          "seconds": 7.523977700002433,
+          "errors": 0
+        }
+      },
+      "agent_seconds": {
+        "transform": 8.9460196,
+        "filter": 5.695530300006794,
+        "features": 4.643374799998128,
+        "outliers": 4.8841472000058275,
+        "algorithms": 8.497514900001988,
+        "evaluation": 7.621484499999497
+      }
+    }
+  ],
+  "provider": "real Ollama",
+  "test_double": false
+}

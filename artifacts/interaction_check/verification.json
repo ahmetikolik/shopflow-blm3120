@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "provider": "real Ollama",
+  "initial_request": "Eğitim verisinin yüzde 10'unu kullan, üç modeli karşılaştır, karar eşiği 0.5 olsun.",
+  "follow_up": "Karar eşiğini 0.3 yap ve yalnızca son iki ajanı yeniden çalıştır.",
+  "rerun_agents": [
+    "algorithms",
+    "evaluation"
+  ],
+  "same_split": true,
+  "same_probabilities": true,
+  "new_threshold": 0.3,
+  "initial_preparation": "computational test fixture, not an LLM-agent run"
+}

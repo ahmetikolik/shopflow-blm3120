@@ -1,0 +1,10 @@
+{
+  "method": "training-only total-duration upper quantile",
+  "quantile": 0.99,
+  "duration_cutoff_seconds": 9170.71036024101,
+  "outliers_found": 98,
+  "training_rows": 9764,
+  "test_rows_removed": 0,
+  "outlier_positive": 30,
+  "tool_seconds": 0.0024909999992814846
+}

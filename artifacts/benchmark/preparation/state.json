@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "data_path": "C:\\Users\\ahmet\\Desktop\\bil erisim arama motorlari\\purchase_agents\\data\\online_shoppers_intention.csv",
+    "seed": 42,
+    "test_size": 0.2,
+    "fraction": 1.0,
+    "threshold": 0.5,
+    "outlier_quantile": 0.99,
+    "remove_outliers": false,
+    "tree_depth": 8,
+    "forest_trees": 120,
+    "model": "qwen2.5:3b",
+    "llm_url": "http://127.0.0.1:11434",
+    "llm_backend": "ollama",
+    "timeout": 180
+  },
+  "reports": {
+    "transform": {
+      "rows_before": 12330,
+      "rows_after": 12330,
+      "features_before": 17,
+      "features_after": 17,
+      "missing_cells": 0,
+      "source_sha256": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
+      "tool_seconds": 0.04989479999858304
+    },
+    "filter": {
+      "rows_before": 12330,
+      "invalid_removed": 0,
+      "duplicates_removed": 125,
+      "rows_after": 12205,
+      "train_rows": 9764,
+      "test_rows": 2441,
+      "seed": 42,
+      "train_positive": 1526,
+      "test_positive": 382,
+      "split_sha256": "edee0fd672cd5600f7f2d046cdd67cc7afff61d01f189320ba6b0ddcbf8587f6",
+      "selected_training_rows": 9764,
+      "training_fraction": 1.0,
+      "tool_seconds": 0.03494920000230195
+    }
+  },
+  "completed": [
+    "transform",
+    "filter"
+  ],
+  "approved_plan": true,
+  "outlier_decision": null,
+  "status": "ready",
+  "error": null
+}
