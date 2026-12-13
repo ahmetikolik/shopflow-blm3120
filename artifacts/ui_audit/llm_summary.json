@@ -1,0 +1,37 @@
+{
+  "main_agent": {
+    "calls": 18,
+    "seconds": 74.8136484999959,
+    "errors": 0
+  },
+  "transform": {
+    "calls": 2,
+    "seconds": 6.2333019000034255,
+    "errors": 0
+  },
+  "filter": {
+    "calls": 2,
+    "seconds": 4.441740599999321,
+    "errors": 0
+  },
+  "features": {
+    "calls": 2,
+    "seconds": 4.456245800000033,
+    "errors": 0
+  },
+  "outliers": {
+    "calls": 2,
+    "seconds": 5.049442300001829,
+    "errors": 0
+  },
+  "algorithms": {
+    "calls": 4,
+    "seconds": 10.009168000004138,
+    "errors": 0
+  },
+  "evaluation": {
+    "calls": 4,
+    "seconds": 11.330761800003529,
+    "errors": 0
+  }
+}

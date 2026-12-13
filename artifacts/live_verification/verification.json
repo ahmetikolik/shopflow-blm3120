@@ -8,47 +8,47 @@
       "llm": {
         "main_agent": {
           "calls": 12,
-          "seconds": 50.50925940001616,
+          "seconds": 58.18571770000199,
           "errors": 0
         },
         "transform": {
           "calls": 2,
-          "seconds": 6.223849199996039,
+          "seconds": 6.3434645000015735,
           "errors": 0
         },
         "filter": {
           "calls": 2,
-          "seconds": 5.798563299998932,
+          "seconds": 5.536490800001047,
           "errors": 0
         },
         "features": {
           "calls": 2,
-          "seconds": 4.3237315000078524,
+          "seconds": 4.204000500001712,
           "errors": 0
         },
         "outliers": {
           "calls": 2,
-          "seconds": 4.660286300000735,
+          "seconds": 4.575731800003268,
           "errors": 0
         },
         "algorithms": {
           "calls": 2,
-          "seconds": 6.736948899997515,
+          "seconds": 6.843596100003197,
           "errors": 0
         },
         "evaluation": {
           "calls": 2,
-          "seconds": 5.626024899996992,
+          "seconds": 8.227971699998307,
           "errors": 0
         }
       },
       "agent_seconds": {
-        "transform": 6.308992999998736,
-        "filter": 5.868104200002563,
-        "features": 4.356744700002309,
-        "outliers": 4.677478099998552,
-        "algorithms": 7.807721899996977,
-        "evaluation": 5.728122799999255
+        "transform": 6.419503200002509,
+        "filter": 5.592476299996633,
+        "features": 4.244597099997918,
+        "outliers": 4.596785400000954,
+        "algorithms": 7.839152500000637,
+        "evaluation": 8.314600800000335
       }
     },
     {
@@ -58,47 +58,47 @@
       "llm": {
         "main_agent": {
           "calls": 12,
-          "seconds": 54.88880340000469,
+          "seconds": 45.43527219999305,
           "errors": 0
         },
         "transform": {
           "calls": 2,
-          "seconds": 6.093150800006697,
+          "seconds": 4.047753499999089,
           "errors": 0
         },
         "filter": {
           "calls": 2,
-          "seconds": 5.755803200001537,
+          "seconds": 10.520033100001456,
           "errors": 0
         },
         "features": {
           "calls": 2,
-          "seconds": 4.721137900000031,
+          "seconds": 4.643473399999493,
           "errors": 0
         },
         "outliers": {
           "calls": 2,
-          "seconds": 5.321821799996542,
+          "seconds": 5.724000300000625,
           "errors": 0
         },
         "algorithms": {
           "calls": 2,
-          "seconds": 6.525520199997118,
+          "seconds": 6.850972600001114,
           "errors": 0
         },
         "evaluation": {
           "calls": 2,
-          "seconds": 6.573363100003917,
+          "seconds": 7.706986699999106,
           "errors": 0
         }
       },
       "agent_seconds": {
-        "transform": 6.16290769999614,
-        "filter": 5.807776499997999,
-        "features": 4.7654736999975285,
-        "outliers": 5.341261000001396,
-        "algorithms": 8.135953500001051,
-        "evaluation": 6.713497400000051
+        "transform": 4.122184100000595,
+        "filter": 10.566099399999075,
+        "features": 4.688615499999287,
+        "outliers": 5.743112500000279,
+        "algorithms": 8.24889070000063,
+        "evaluation": 7.792861300000368
       }
     },
     {
@@ -108,47 +108,47 @@
       "llm": {
         "main_agent": {
           "calls": 12,
-          "seconds": 42.31981010000163,
+          "seconds": 46.27680590000091,
           "errors": 0
         },
         "transform": {
           "calls": 2,
-          "seconds": 8.864558399996895,
+          "seconds": 6.524120300000504,
           "errors": 0
         },
         "filter": {
           "calls": 2,
-          "seconds": 5.648019300009764,
+          "seconds": 5.254458600000362,
           "errors": 0
         },
         "features": {
           "calls": 2,
-          "seconds": 4.583374900001218,
+          "seconds": 4.72498909999922,
           "errors": 0
         },
         "outliers": {
           "calls": 2,
-          "seconds": 4.869603400002234,
+          "seconds": 4.686259199999768,
           "errors": 0
         },
         "algorithms": {
           "calls": 2,
-          "seconds": 6.4815368999989005,
+          "seconds": 6.498983999998018,
           "errors": 0
         },
         "evaluation": {
           "calls": 2,
-          "seconds": 7.523977700002433,
+          "seconds": 6.034161100003985,
           "errors": 0
         }
       },
       "agent_seconds": {
-        "transform": 8.9460196,
-        "filter": 5.695530300006794,
-        "features": 4.643374799998128,
-        "outliers": 4.8841472000058275,
-        "algorithms": 8.497514900001988,
-        "evaluation": 7.621484499999497
+        "transform": 6.605610799997521,
+        "filter": 5.296504199999617,
+        "features": 4.782508299998881,
+        "outliers": 4.715763500000321,
+        "algorithms": 8.375795799998741,
+        "evaluation": 6.191113299999415
       }
     }
   ],

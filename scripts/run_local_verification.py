@@ -36,7 +36,11 @@ def main():
                     break
             except Exception:time.sleep(.5)
         else:raise RuntimeError('The isolated local Ollama server could not be reached.')
-        if '--interaction-only' in sys.argv:
+        if '--ui-only' in sys.argv:
+            # Tarayıcıdaki gerçek düğmeler, onaylar ve indirmelerle uçtan uca kontrol.
+            from scripts.check_live_ui import main as verify
+            verify(url='http://127.0.0.1:11435')
+        elif '--interaction-only' in sys.argv:
             # Sadece doğal dille planlama ve son iki ajanı yeniden çalıştırma deneyi.
             from scripts.check_interaction import main as verify
             verify(url='http://127.0.0.1:11435')

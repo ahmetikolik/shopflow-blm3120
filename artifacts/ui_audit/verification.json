@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "provider": "real Ollama",
+  "run_folder": "C:\\Users\\ahmet\\Desktop\\bil erisim arama motorlari\\purchase_agents\\artifacts\\runs\\20261213_195158_a44790",
+  "plan_approval_required": true,
+  "outlier_approval_required": true,
+  "all_six_agents": true,
+  "outlier_exclusion": true,
+  "csv_export": true,
+  "zip_export": true,
+  "last_two_agents_rerun": true,
+  "unchanged_test_split": true,
+  "unchanged_raw_csv": true,
+  "browser_errors": []
+}

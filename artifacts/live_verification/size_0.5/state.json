@@ -22,8 +22,8 @@
       "features_after": 17,
       "missing_cells": 0,
       "source_sha256": "b3055ee355f59134d851d32641183cb4a8b45def7124d2f50442a042f358e0d9",
-      "tool_seconds": 0.05643869999767048,
-      "agent_seconds": 6.16290769999614
+      "tool_seconds": 0.05893640000067535,
+      "agent_seconds": 4.122184100000595
     },
     "filter": {
       "rows_before": 12330,
@@ -38,8 +38,8 @@
       "split_sha256": "edee0fd672cd5600f7f2d046cdd67cc7afff61d01f189320ba6b0ddcbf8587f6",
       "selected_training_rows": 4882,
       "training_fraction": 0.5,
-      "tool_seconds": 0.03463229999761097,
-      "agent_seconds": 5.807776499997999
+      "tool_seconds": 0.032845100002305117,
+      "agent_seconds": 10.566099399999075
     },
     "features": {
       "raw_features": 17,
@@ -126,8 +126,8 @@
         "category__Weekend_False",
         "category__Weekend_True"
       ],
-      "tool_seconds": 0.029450800000631716,
-      "agent_seconds": 4.7654736999975285
+      "tool_seconds": 0.02600009999878239,
+      "agent_seconds": 4.688615499999287
     },
     "outliers": {
       "method": "training-only total-duration upper quantile",
@@ -137,19 +137,19 @@
       "training_rows": 4882,
       "test_rows_removed": 0,
       "outlier_positive": 18,
-      "tool_seconds": 0.002704200000152923,
-      "agent_seconds": 5.341261000001396
+      "tool_seconds": 0.0030812999975751154,
+      "agent_seconds": 5.743112500000279
     },
     "algorithms": {
       "models": [
         {
           "algorithm": "Logistic Regression",
-          "fit_seconds": 0.06760529999883147,
-          "predict_seconds": 0.0005869000015081838,
-          "runtime_seconds": 0.06819220000033965,
-          "rss_peak_mb": 300.84765625,
-          "rss_delta_mb": 0.02734375,
-          "python_peak_mb": 0.3008604049682617,
+          "fit_seconds": 0.0376447000016924,
+          "predict_seconds": 0.00047059999997145496,
+          "runtime_seconds": 0.038115300001663854,
+          "rss_peak_mb": 301.70703125,
+          "rss_delta_mb": 0.03125,
+          "python_peak_mb": 0.30080318450927734,
           "train_rows": 4882,
           "test_rows": 2441,
           "parameters": {
@@ -172,12 +172,12 @@
         },
         {
           "algorithm": "Decision Tree",
-          "fit_seconds": 0.0408021999974153,
-          "predict_seconds": 0.000786300006438978,
-          "runtime_seconds": 0.04158850000385428,
-          "rss_peak_mb": 302.24609375,
+          "fit_seconds": 0.03237670000089565,
+          "predict_seconds": 0.00044100000013713725,
+          "runtime_seconds": 0.03281770000103279,
+          "rss_peak_mb": 303.10546875,
           "rss_delta_mb": 1.421875,
-          "python_peak_mb": 1.7060976028442383,
+          "python_peak_mb": 1.7061491012573242,
           "train_rows": 4882,
           "test_rows": 2441,
           "parameters": {
@@ -198,12 +198,12 @@
         },
         {
           "algorithm": "Random Forest",
-          "fit_seconds": 1.3721786000023712,
-          "predict_seconds": 0.0383771999986493,
-          "runtime_seconds": 1.4105558000010205,
-          "rss_peak_mb": 302.26171875,
-          "rss_delta_mb": 1.4375,
-          "python_peak_mb": 1.9399833679199219,
+          "fit_seconds": 1.210484199997154,
+          "predict_seconds": 0.03110210000158986,
+          "runtime_seconds": 1.241586299998744,
+          "rss_peak_mb": 303.11328125,
+          "rss_delta_mb": 1.4296875,
+          "python_peak_mb": 1.9448928833007812,
           "train_rows": 4882,
           "test_rows": 2441,
           "parameters": {
@@ -230,21 +230,21 @@
         }
       ],
       "excluded_training_rows": 0,
-      "preprocessor_refit_seconds": 0.03317109999625245,
+      "preprocessor_refit_seconds": 0.02877440000156639,
       "test_untouched": true,
-      "tool_seconds": 1.596021600002132,
-      "agent_seconds": 8.135953500001051
+      "tool_seconds": 1.3836239999982354,
+      "agent_seconds": 8.24889070000063
     },
     "evaluation": {
       "metrics": [
         {
           "algorithm": "Logistic Regression",
-          "fit_seconds": 0.06760529999883147,
-          "predict_seconds": 0.0005869000015081838,
-          "runtime_seconds": 0.06819220000033965,
-          "rss_peak_mb": 300.84765625,
-          "rss_delta_mb": 0.02734375,
-          "python_peak_mb": 0.3008604049682617,
+          "fit_seconds": 0.0376447000016924,
+          "predict_seconds": 0.00047059999997145496,
+          "runtime_seconds": 0.038115300001663854,
+          "rss_peak_mb": 301.70703125,
+          "rss_delta_mb": 0.03125,
+          "python_peak_mb": 0.30080318450927734,
           "train_rows": 4882,
           "test_rows": 2441,
           "accuracy": 0.8353133961491193,
@@ -265,12 +265,12 @@
         },
         {
           "algorithm": "Decision Tree",
-          "fit_seconds": 0.0408021999974153,
-          "predict_seconds": 0.000786300006438978,
-          "runtime_seconds": 0.04158850000385428,
-          "rss_peak_mb": 302.24609375,
+          "fit_seconds": 0.03237670000089565,
+          "predict_seconds": 0.00044100000013713725,
+          "runtime_seconds": 0.03281770000103279,
+          "rss_peak_mb": 303.10546875,
           "rss_delta_mb": 1.421875,
-          "python_peak_mb": 1.7060976028442383,
+          "python_peak_mb": 1.7061491012573242,
           "train_rows": 4882,
           "test_rows": 2441,
           "accuracy": 0.8181073330602212,
@@ -291,12 +291,12 @@
         },
         {
           "algorithm": "Random Forest",
-          "fit_seconds": 1.3721786000023712,
-          "predict_seconds": 0.0383771999986493,
-          "runtime_seconds": 1.4105558000010205,
-          "rss_peak_mb": 302.26171875,
-          "rss_delta_mb": 1.4375,
-          "python_peak_mb": 1.9399833679199219,
+          "fit_seconds": 1.210484199997154,
+          "predict_seconds": 0.03110210000158986,
+          "runtime_seconds": 1.241586299998744,
+          "rss_peak_mb": 303.11328125,
+          "rss_delta_mb": 1.4296875,
+          "python_peak_mb": 1.9448928833007812,
           "train_rows": 4882,
           "test_rows": 2441,
           "accuracy": 0.8857025809094633,
@@ -345,8 +345,8 @@
       "majority_baseline_accuracy": 0.8435067595247849,
       "best_observed_f1": "Random Forest",
       "caution": "Hold-out comparisons are descriptive; do not select a deployment threshold on test labels.",
-      "tool_seconds": 0.12427250000473578,
-      "agent_seconds": 6.713497400000051
+      "tool_seconds": 0.0720556000014767,
+      "agent_seconds": 7.792861300000368
     }
   },
   "completed": [

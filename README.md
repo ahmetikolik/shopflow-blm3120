@@ -79,6 +79,15 @@ Kontrollü deneyler LLM'i tekrar çağırmadan aynı hesaplama araçlarını kul
 
 ## Tekrar üretme ve doğrulama
 
+Raporu ve tarayıcı kontrollerini de yeniden üretmek için ek araçları kurun:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+```
+
+Ardından aşağıdaki adımları çalıştırabilirsiniz. PDF üretimi Windows Arial fontlarını kullanır.
+
 ```powershell
 python -m pytest -q
 python scripts/run_experiments.py
@@ -91,6 +100,8 @@ python scripts/package_project.py
 **DOGRULA.cmd**, gerçek yerel LLM ile üç veri boyutunda iş akışını çalıştırır. Komut satırındaki onay açıkça kaydedilir; aykırı kayıtlar korunur. Başarısız gerçek model çağrısı sahte çıktıyla tamamlanmaz.
 
 Komut ortamı açık Ollama uygulamasının portuna erişemiyorsa `python scripts/run_local_verification.py` ayrı bir yerel Ollama sürecini 11435 portunda açar, mevcut model dosyalarını kullanır, doğrulamayı yapar ve kendi açtığı süreci kapatır. Mevcut Ollama uygulaması ve ayarları değiştirilmez.
+
+`python scripts/run_local_verification.py --ui-only`, gerçek tarayıcı ve Qwen ile plan onayını, aykırı değerleri çıkarma onayını, altı ajanı, CSV/ZIP indirmelerini ve yalnızca son iki ajanın yeniden çalışmasını sınar. Kayıt: `artifacts/ui_audit/verification.json`. Bütün kontrolleri ve teslim paketini sırayla yenilemek için `python scripts/final_validation.py --start-now` kullanılır.
 
 `tests/test_agents.py` yalnızca protokol testinde açıkça `TEST_DOUBLE_NOT_A_LANGUAGE_MODEL` adında bir test dublörü kullanır; ölçülmüş LLM performansı üretmez. Çalışan uygulama bu sınıfı içe aktarmaz.
 

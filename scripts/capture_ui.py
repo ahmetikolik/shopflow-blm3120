@@ -25,8 +25,8 @@ def main():
                             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     try:
         with sync_playwright() as p:
-            browser_path=Path('C:/Users/ahmet/AppData/Local/ms-playwright/chromium_headless_shell-1208/chrome-headless-shell-win64/chrome-headless-shell.exe')
-            if browser_path.exists(): browser=p.chromium.launch(headless=True,executable_path=str(browser_path))
+            browser_paths=sorted((Path.home()/'AppData/Local/ms-playwright').glob('chromium_headless_shell-*/chrome-headless-shell-win64/chrome-headless-shell.exe'))
+            if browser_paths: browser=p.chromium.launch(headless=True,executable_path=str(browser_paths[-1]))
             else: browser=p.chromium.launch(headless=True,channel='msedge')
             page=browser.new_page(viewport={'width':1440,'height':1080},device_scale_factor=1)
             errors=[]

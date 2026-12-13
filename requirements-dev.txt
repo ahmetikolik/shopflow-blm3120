@@ -1,0 +1,5 @@
+# Raporu yeniden üretme ve gerçek tarayıcı doğrulaması için ek bağımlılıklar.
+# Uygulamayı başlatmak için requirements.txt yeterlidir.
+-r requirements.txt
+PyMuPDF==1.26.7
+playwright==1.58.0

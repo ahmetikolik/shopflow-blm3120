@@ -3,6 +3,7 @@
 # bulunan günlük biçimidir. Böylece bütün süreç bittikten sonra da izlenebilir.
 import json
 import threading
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,13 +16,27 @@ def safe_json(value):
     raise TypeError(type(value).__name__)
 
 def write_json(path, value):
-    # Önce geçici dosyaya yazar, sonra hedef dosyanın yerine koyarız.
-    # Böylece arayüz kaydı okurken yarısı yazılmış bir state.json görme ihtimali azalır.
+    # Önce aynı klasörde benzersiz bir geçici dosyaya yazarız. Windows'ta bir
+    # okuyucu hedef dosyayı açık tutuyorsa atomik değiştirme kısa süre engellenebilir.
+    # Sınırlı yeniden deneme bu geçici kilidi karşılar; kalıcı hatayı gizlemez.
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix+'.tmp')
-    temp.write_text(json.dumps(value, ensure_ascii=False, indent=2, default=safe_json), encoding='utf-8')
-    temp.replace(path)
+    content = json.dumps(value, ensure_ascii=False, indent=2, default=safe_json)
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent,
+                                     prefix=path.name+'.', suffix='.tmp', delete=False) as stream:
+        temp = Path(stream.name)
+        stream.write(content)
+    try:
+        for attempt in range(20):
+            try:
+                temp.replace(path)
+                break
+            except PermissionError:
+                if attempt == 19:
+                    raise
+                time.sleep(.05)
+    finally:
+        temp.unlink(missing_ok=True)
 
 class EventLog:
     # Bir çalışmanın bütün olaylarını aynı events.jsonl dosyasında toplar.

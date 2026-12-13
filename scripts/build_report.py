@@ -77,7 +77,7 @@ def main():
     p('BLM3120 · Information Retrieval and Web Search · Fall 2026','small')
     p('ShopFlow','title')
     p('Predicting Purchases from Online Shopping Sessions','h1')
-    p('<b>Ahmet Yıldırım · 23011071</b><br/><b>Enes Çetin · 22011042</b><br/>Final project report · 11 December 2026')
+    p('<b>Ahmet Yıldırım · 23011071</b><br/><b>Enes Çetin · 22011042</b><br/>Final project report · 13 December 2026')
     p('1. Motivation, data and implementation','h2')
     p('Purchase events are a minority of browsing sessions. A useful classifier must recover potential buyers without generating too many false alerts. ShopFlow combines a supervised web-mining comparison with an inspectable, user-approved multi-agent workflow. Logistic Regression is the baseline, a Decision Tree is the alternative, and Random Forest is the advanced ensemble. The application explains the workflow through measured reports rather than asking a language model to perform numerical analysis.')
     p('The public UCI Online Shoppers Purchasing Intention dataset contains 12,330 sessions, 17 predictors and the binary target Revenue; 1,908 sessions end with a purchase [1]. The CSV is redistributed with attribution under CC BY 4.0. Page counts, durations, bounce/exit rates, page values and visitor descriptors make this a web-behaviour classification task. These are session-level records; the project does not claim reliable early-session prediction.')
@@ -160,18 +160,24 @@ def main():
         table(['Agent (full size)','LLM calls','LLM seconds'],[
             [name,values['calls'],f"{values['seconds']:.2f}"] for name,values in last['llm'].items()],[260,110,140])
         p('Counts include real local Ollama retries and review calls. Task-agent wall time includes its LLM calls and computation. Main-agent calls and human waiting are separate from algorithm time. LLM orchestration dominates the cost of these small classifiers; agents add inspectability and interaction rather than a training-speed improvement. All three six-agent workflows completed.','small')
-        events=[json.loads(x) for x in (Path(last['folder'])/'events.jsonl').read_text(encoding='utf-8').splitlines()]
+        # Günlükteki mutlak yol kayıt yapılan bilgisayara aittir. Teslim ZIP'i
+        # başka klasörde açılsa da beraberindeki kanıt dosyasından rapor üretilir.
+        events_path=ROOT/'artifacts'/'live_verification'/f"size_{last['fraction']:.1f}"/'events.jsonl'
+        events=[json.loads(x) for x in events_path.read_text(encoding='utf-8').splitlines()]
         sample=next((e for e in events if e['kind']=='llm_call' and 'Action: compute_' in e.get('returned_answer',e.get('answer',''))),None)
         if sample:
             p('Recorded agent/LLM exchange ('+sample['agent']+', excerpts)','caption')
             sent=next((m['content'] for m in sample['messages'] if m['role']=='user' and 'Current Task:' in m['content']),'')
             sent=sent.split('Approved settings:')[0].strip()[:220]
             p('<b>Agent to LLM:</b> '+escape(sent),'small')
-            p('<b>LLM to agent:</b> '+escape(sample['answer'][:360]).replace('\n','<br/>'),'small')
+            # JSON girintileri her model yanıtında değişebilir. Boşlukları
+            # birleştirmek, aynı alıntının ana metni altıncı sayfaya taşırmasını önler.
+            excerpt=' '.join(sample['answer'].split())[:360]
+            p('<b>LLM to agent:</b> '+escape(excerpt),'small')
     else:
         p('Real local-model verification is not yet complete. No LLM call counts or timings are invented. The shipped verification script writes actual calls, durations and reports; run DOGRULA.cmd and regenerate this report to populate the table. Current status: '+escape(live.get('status','not run'))+'.')
     p('Challenges, limitations and next steps','h2')
-    p('CrewAI executor reuse required resetting the per-task step budget. A user continuation prevents Qwen stopping at an assistant-ending observation. The final adapter requests JSON-schema-constrained action/arguments/answer and converts the model-selected action to CrewAI’s protocol. Final answers are unavailable before an actual tool observation; raw responses, schemas and returned calls are logged. Tests cover leakage, preprocessing, approvals, source preservation, reruns, metrics, seven-agent routing, protocol handling and GUI controls; actual browser captures cover all three screens.')
+    p('CrewAI executor reuse required resetting the per-task step budget. A user continuation prevents Qwen stopping at an assistant-ending observation. The final adapter requests JSON-schema-constrained action/arguments/answer and converts the model-selected action to CrewAI’s protocol. Final answers are unavailable before an actual tool observation; raw responses, schemas and returned calls are logged. Tests cover leakage, preprocessing, approvals, source preservation, reruns, metrics, seven-agent routing, protocol handling and GUI controls. Live-browser checks cover all screens, both approvals, exports and the last-two-agent rerun.')
     p('Evidence uses one dataset and split. PageValues needs a deployment-time audit; long sessions are not necessarily bots. Future work should add time-based validation, cross-site data, calibration and repeated seeds. Exact prompts, code and reproduction steps accompany the report.','small')
     story.append(PageBreak())
 
@@ -230,7 +236,7 @@ def main():
         '[5] BLM3120 Information Retrieval and Web Search, Fall 2026 term-project assignment and group proposal. Source documents supplied for the project.'
     ]:p(escape(text))
     p('Reproduction commands','h2')
-    p('python -m pytest -q<br/>python scripts/run_experiments.py<br/>python scripts/verify_live.py --all-sizes --approve-plan --outliers keep<br/>python scripts/capture_ui.py<br/>python scripts/write_prompts.py<br/>python scripts/build_report.py<br/>python scripts/package_project.py')
+    p('python -m pip install -r requirements-dev.txt<br/>python -m playwright install chromium<br/>python -m pytest -q<br/>python scripts/run_experiments.py<br/>python scripts/verify_live.py --all-sizes --approve-plan --outliers keep<br/>python scripts/capture_ui.py<br/>python scripts/write_prompts.py<br/>python scripts/build_report.py<br/>python scripts/package_project.py')
     p('All reported classifier values come from artifacts/benchmark/metrics.csv. That directory also contains predictions, tool timings, paired tests, a manifest and plots. Real agent evidence comes only from artifacts/live_verification. Tests using scripted model doubles are explicitly labelled and excluded from LLM performance claims. Source data SHA-256: '+manifest['transformation']['source_sha256'],'small')
     def footer(canvas,doc):
         # Her sayfanın altına ders/proje bilgisini ve sayfa numarasını çizer.

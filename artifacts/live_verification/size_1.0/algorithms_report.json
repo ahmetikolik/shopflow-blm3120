@@ -2,12 +2,12 @@
   "models": [
     {
       "algorithm": "Logistic Regression",
-      "fit_seconds": 0.09177269999781856,
-      "predict_seconds": 0.0005541999998968095,
-      "runtime_seconds": 0.09232689999771537,
-      "rss_peak_mb": 331.96875,
-      "rss_delta_mb": 0.20703125,
-      "python_peak_mb": 0.5612688064575195,
+      "fit_seconds": 0.08356819999971776,
+      "predict_seconds": 0.00047700000141048804,
+      "runtime_seconds": 0.08404520000112825,
+      "rss_peak_mb": 331.50390625,
+      "rss_delta_mb": 0.18359375,
+      "python_peak_mb": 0.5608005523681641,
       "train_rows": 9764,
       "test_rows": 2441,
       "parameters": {
@@ -30,12 +30,12 @@
     },
     {
       "algorithm": "Decision Tree",
-      "fit_seconds": 0.07152739999582991,
-      "predict_seconds": 0.0006864000024506822,
-      "runtime_seconds": 0.07221379999828059,
-      "rss_peak_mb": 334.80078125,
+      "fit_seconds": 0.07319930000085151,
+      "predict_seconds": 0.0006706000021949876,
+      "runtime_seconds": 0.0738699000030465,
+      "rss_peak_mb": 334.33984375,
       "rss_delta_mb": 2.85546875,
-      "python_peak_mb": 3.442776679992676,
+      "python_peak_mb": 3.442570686340332,
       "train_rows": 9764,
       "test_rows": 2441,
       "parameters": {
@@ -56,12 +56,12 @@
     },
     {
       "algorithm": "Random Forest",
-      "fit_seconds": 1.703488400002243,
-      "predict_seconds": 0.041280199999164324,
-      "runtime_seconds": 1.7447686000014073,
-      "rss_peak_mb": 334.90625,
-      "rss_delta_mb": 2.9609375,
-      "python_peak_mb": 3.8042078018188477,
+      "fit_seconds": 1.5916332000015245,
+      "predict_seconds": 0.026915800001006573,
+      "runtime_seconds": 1.618549000002531,
+      "rss_peak_mb": 335.2265625,
+      "rss_delta_mb": 3.7421875,
+      "python_peak_mb": 3.80336856842041,
       "train_rows": 9764,
       "test_rows": 2441,
       "parameters": {
@@ -88,7 +88,7 @@
     }
   ],
   "excluded_training_rows": 0,
-  "preprocessor_refit_seconds": 0.039888500003144145,
+  "preprocessor_refit_seconds": 0.049579099999391474,
   "test_untouched": true,
-  "tool_seconds": 2.001628799996979
+  "tool_seconds": 1.8594792000003508
 }

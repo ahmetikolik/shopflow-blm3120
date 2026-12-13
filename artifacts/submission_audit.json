@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "all_archive_bytes_match_workspace": true,
+  "archive_integrity": true,
+  "code_guide_included": true,
+  "no_git_or_env_credentials": true,
+  "extracted_pytest": "17 passed in 9.15s",
+  "extracted_report_rebuilt": true,
+  "independently_recalculated_metric_rows": 54,
+  "identical_untouched_test_rows": 2441,
+  "live_calls_by_training_fraction": {
+    "0.1": 24,
+    "0.5": 24,
+    "1.0": 24
+  },
+  "live_errors": 0,
+  "live_browser": "passed",
+  "report_main_pages": 5,
+  "report_total_pages": 11,
+  "report_text_inside_page_bounds": true,
+  "audit_date": "2026-12-13",
+  "probability_csv_parser": "pandas float_precision=round_trip"
+}

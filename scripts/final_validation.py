@@ -26,6 +26,9 @@ def main():
     print('NATURAL LANGUAGE + RERUN',flush=True)
     sys.argv=['run_local_verification.py','--interaction-only']
     local()
+    print('REAL BROWSER + APPROVALS + EXPORTS + RERUN',flush=True)
+    sys.argv=['run_local_verification.py','--ui-only']
+    local()
     for script in ['check_project.py','write_prompts.py','capture_ui.py','build_report.py','package_project.py']:
         # Bir komut hata verirse check_call istisna üretir; sonraki adım başarıymış
         # gibi sürdürülmez. Böylece tamamlandı mesajı bütün kontrollerden sonra gelir.

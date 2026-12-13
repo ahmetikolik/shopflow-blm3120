@@ -170,8 +170,10 @@ elif page == 'İş akışı':
         try:
             from shopflow.agents import Orchestrator
             with st.spinner('Ana ajan isteği değerlendiriyor…'):
-                if w is None:
+                if w is None or w.settings.data_path != st.session_state.selected_data:
                     # İlk istek yeni bir çalışma ve ona bağlı yedi ajanı oluşturur.
+                    # Veri ekranından başka CSV seçilmişse eski veriye ait çalışma
+                    # kullanılmaz; plan artık seçili dosyanın yoluyla hazırlanır.
                     w = Workflow(Settings(data_path=st.session_state.selected_data,model=model_name,
                                           llm_url=llm_url,llm_backend=backend))
                     st.session_state.workflow = w
@@ -305,7 +307,10 @@ else:
     w = st.session_state.workflow
     benchmark_path=ROOT/'artifacts'/'benchmark'/'metrics.csv'
     choices=[]
-    if w is not None and w.results: choices.append('Bu ajan çalışması')
+    # Önceki turun sonuçları bellekte kalsa da yeni tur tamamlanmadan güncel
+    # sonuç diye gösterilmez. Ana ajanın rapor incelemesi de bitmiş olmalıdır.
+    if w is not None and w.status == 'finished' and not busy() and w.results:
+        choices.append('Bu ajan çalışması')
     if benchmark_path.exists(): choices.append('Kontrollü deneyler')
     if not choices:
         st.info('Önce iş akışını tamamlayın veya python scripts/run_experiments.py komutunu çalıştırın.'); st.stop()
