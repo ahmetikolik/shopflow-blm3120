@@ -66,12 +66,15 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
 
 ```python
     def run_task(self, stage, instruction=''):
+        # Bu metodun çağrılabilmesi için step() o aşamaya izin vermiş olmalıdır.
+        # LLM yanlış ajanı seçse bile aşama atlatılmaz.
         if stage != self.allowed_stage:
             return json.dumps({'status': 'error', 'error': f'Only {self.allowed_stage} is authorized in this turn.'})
         w = self.workflow
         if stage in w.completed:
             return json.dumps({'status': 'ok', 'stage': stage, 'report': w.reports[stage]})
         w.log.emit('agent_start', 'main_agent', target=stage, instruction=instruction)
+        # Alt ajana işi, onaylı ayarları ve hesaplama aracını kullanma zorunluluğunu anlatırız.
         start = time.perf_counter()
         description=(TASK_RULES[stage]+'\nApproved settings: '+json.dumps(w.settings.to_dict())+
                     '\nSupervisor instruction: '+instruction+
@@ -82,6 +85,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
         try:
             narrative = ''
             for attempt in range(3):
+                # Model aracı çağırmadan bir rapor yazarsa reddedilir ve en fazla
+                # üç denemelik geri bildirim verilir. Sayılar araçtan gelmelidir.
                 task = Task(description=description,expected_output=
                     f'First call compute_{stage}; then return the observed tool report. No invented values.',
                     agent=self.task_agents[stage])
@@ -99,11 +104,15 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                     f'Action: compute_{stage}\nAction Input: {{"parameters_json": "{{}}"}}. '
                     'Do not write a Final Answer until after observing the actual tool result.')
             if stage not in w.completed: raise RuntimeError('Agent skipped its data tool after three validated attempts.')
+            # Ajan süresi = LLM konuşmaları + araç hesabı + yönetim gideri.
+            # Bu, yalnızca model.fit süresiyle aynı ölçüm değildir.
             w.reports[stage]['agent_seconds'] = time.perf_counter()-start
             w.log.emit('agent_report', stage, target='main_agent', report=w.reports[stage], narrative=str(narrative))
             w.save()
             return json.dumps({'status': 'ok', 'stage': stage, 'report': w.reports[stage]})
         except Exception as exc:
+            # Hesap yapılmış olsa bile ajanın rapor incelemesi başarısızsa aşama
+            # tamamlandı listesinde tutulmaz; yeniden denenebilmesi sağlanır.
             if stage in w.completed and w.completed[-1]==stage:
                 w.completed.pop()
                 w.reports.pop(stage,None)
@@ -116,18 +125,23 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
 
 ```python
     def step(self):
+        # Ana ajanın TEK turunu yürütür: bir görev ajanını başlat, raporu al, incele.
+        # Bir sonraki göreve geçmek için dış döngü bu metodu tekrar çağırır.
         w = self.workflow
         if not w.approved_plan: raise PermissionError('Approve the plan first.')
         stage = w.next_stage
         if stage is None: return None
         if stage == 'algorithms' and w.outlier_decision is None:
+            # Dördüncü aşamadan sonra kullanıcının çıkar/koru kararı beklenir.
             w.status = 'awaiting_outlier_approval'
             w.save()
             return None
+        # Bu tur için izinli aşama; tur bitince finally içinde sıfırlanır.
         self.allowed_stage = stage
         w.status = 'agent_running:'+stage
         w.save()
         before = len(w.completed)
+        # Ana ajana ham veri yerine önceki raporların kısa özetleri verilir.
         summary = {name: {k:v for k,v in report.items() if k not in ['feature_names','metrics','models']}
                    for name, report in w.reports.items()}
         task = Task(description=(f'Completed stages: {w.completed}. Next required stage: {stage}. '
@@ -150,6 +164,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                            reason='The required task agent has not completed its tool.')
                 task.description += (f'\nVALIDATION FAILED: {stage} has not completed. '
                                       f'Call start_{stage}_agent again and inspect its real report.')
+            # 'Bitti' demesi yeterli değildir: tam bir yeni aşamanın hesaplanmış
+            # olduğunu completed listesi üzerinden ayrıca kontrol ederiz.
             if len(w.completed) != before+1:
                 raise RuntimeError(f'Main agent did not complete {stage}. See events.jsonl for the actual LLM response.')
             w.log.emit('main_report_review', 'main_agent', stage=stage, answer=str(answer))
@@ -172,6 +188,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
 
 ```python
     def plan(self, text):
+        # Kullanıcı cümlesini çalıştırmadan önce yapılandırılmış bir plana çevirir.
+        # Örnek: 'Eşiği 0.3 yap' -> {'threshold': 0.3}. Plan ayrıca kullanıcıya onaylatılır.
         w = self.workflow
         prompt = ('Convert the user request to JSON ONLY. This application compares Logistic Regression, Decision Tree, '
                   'and Random Forest on UCI online shopping sessions. Supported keys: threshold (0 to 1), '
@@ -188,8 +206,11 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
         parsed = json.loads(match.group())
         if parsed.get('unsupported'): raise ValueError(parsed['unsupported'])
         allowed = {'threshold','fraction','tree_depth','forest_trees','outlier_quantile','remove_outliers'}
+        # Yalnızca desteklenen ayarlar kabul edilir. LLM, plan yanıtıyla keyfi
+        # bir dosya yolu veya yeni algoritma çalıştıramaz.
         changes = {k:v for k,v in parsed.items() if k in allowed}
         if 'fraction' in changes and 1 < float(changes['fraction']) <= 100:
+            # Model yüzde 10'u 10 olarak yazmışsa, kullanılan oran biçimi olan 0.10'a çevir.
             changes['fraction'] = float(changes['fraction'])/100
         candidate = Settings(**(w.settings.to_dict() | changes)).validate()
         w.log.emit('user_request', 'main_agent', request=text, plan=parsed)
@@ -201,11 +222,16 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
 ```python
     def call(self, messages, tools=None, callbacks=None, available_functions=None,
              from_task=None, from_agent=None, response_model=None, **kwargs):
+        # Tek bir metin de gelse, konuşma geçmişi de gelse aynı mesaj listesi biçimine çevir.
+        # tool_mode: CrewAI'nin araç listeli ajan konuşması mı, düz planlama isteği mi?
         if isinstance(messages, str): messages = [{'role': 'user', 'content': messages}]
         serializable = [{'role': m.get('role', 'user'), 'content': str(m.get('content', ''))} for m in messages]
         tool_mode=any(m['role']=='system' and 'Tool Name:' in m['content'] for m in serializable)
         response_schema=None
         if tool_mode:
+            # Observation, aracın gerçekten çalıştıktan sonra döndürdüğü gözlemdir.
+            # Sistem promptundaki örnek kelimeyi değil, assistant geçmişindeki araç
+            # sonucunu arıyoruz. Böylece araç çağrısı olmadan başarı raporu verilemez.
             observations=[m['content'].split('Observation:',1)[1].strip() for m in serializable
                           if m['role']=='assistant' and '\nObservation:' in m['content']]
             actual_observation=bool(observations)
@@ -218,11 +244,17 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                 except json.JSONDecodeError:pass
             actions=([f'start_{s}_agent' for s in STAGES] if self.agent_name=='main_agent'
                      else ['compute_'+self.agent_name])
+            # Ana ajan alt ajanları başlatabilir; görev ajanı yalnızca kendi hesabını
+            # çağırabilir. Hesap başarıyla bitince bu turda geriye rapor incelemesi kalır.
             if successful_observation:
                 # The scoped task has one computational operation. Its successful report
                 # closes that operation; an LLM review is required before the next turn.
                 actions=['final_answer']
             elif actual_observation:actions.append('final_answer')
+            # JSON şeması yanıtın biçimini sınırlar:
+            # action = seçilen araç veya final_answer; arguments = parametre sözlüğü;
+            # answer = kısa inceleme. Araç adı serbest metin içinde kaybolmaz.
+            # Uzunluk sınırları, modelin bütün tabloyu kopyalayıp yanıtı yarıda kesmesini önler.
             response_schema={'type':'object','properties':{
                 'action':{'type':'string','enum':actions},
                 'arguments':{'type':'object','properties':(
@@ -235,12 +267,16 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
         # template can treat a final assistant turn as completed and immediately emit EOS.
         # Open a user turn explicitly so the model reviews the observed tool result.
         if serializable and serializable[-1]['role'] == 'assistant':
+            # Araç sonucundan sonra yeni bir kullanıcı turu açmak, yerel modelin
+            # konuşma bitti sanıp boş yanıt döndürmesini önlemek için kullanılır.
             serializable.append({'role':'user','content':
                 'The preceding message includes the actual tool Observation. Review that result now. '
                 'If successful, do not call the same tool again: return Thought: followed by '
                 'Final Answer: with a factual report. If the tool failed, explain or retry within your authorized task. '
                 'Do not generate an Observation yourself.'})
         if tool_mode:
+            # JSON protokolünü modelin göreceği mesajda da açıklıyoruz. Bu ek metin,
+            # aracın sonucuna bakıp kısa bir son yanıt vermesini ister.
             serializable.append({'role':'user','content':
                 'OUTPUT PROTOCOL: Return a JSON object with action, arguments (object), and answer (string). '
                 'This JSON protocol replaces the textual ReAct formatting instructions. '
@@ -252,14 +288,20 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                 'Do not repeat all feature names or model parameters; the exact tool report is already retained.'})
         start, answer, error = time.perf_counter(), '', None
         session = requests.Session()
+        # Yerel model bağlantısında ortamın proxy ayarlarını otomatik devralmayız.
         session.trust_env = False
         try:
             if self.settings.llm_backend == 'ollama':
+                # /api/chat gerçek Ollama çağrısıdır. 8192, bu isteğin bağlam boyutudur.
+                # Gönderilenler mesaj/ayar/özetlerdir; ham CSV ve X matrisi burada yoktur.
+                # temperature=0 değişkenliği azaltır; her ortamda bit düzeyinde aynı
+                # yanıtın garantisi olarak yorumlanmamalıdır.
                 payload={
                     'model': self.settings.model, 'messages': serializable, 'stream': False,
                     'keep_alive': '15m', 'options': {'temperature': 0, 'num_ctx': 8192, 'num_predict': 900,
                                                    'stop': ['\nObservation:']}
                 }
+                # Ollama'ya şemayı göndererek geçerli action alanı üretmesini istiyoruz.
                 if response_schema:payload['format']=response_schema
                 response = session.post(self.settings.llm_url.rstrip('/')+'/api/chat', json=payload,
                                         timeout=(5, self.settings.timeout))
@@ -268,6 +310,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                 answer = body['message']['content']
                 usage = {k: body.get(k) for k in ['prompt_eval_count', 'eval_count', 'total_duration']}
             else:
+                # Kullanıcı OpenAI uyumlu başka bir uç nokta seçerse bu yol kullanılır.
+                # Anahtar varsa ortam değişkeninden okunur; kaynak koda yazılmaz.
                 from openai import OpenAI
                 client = OpenAI(api_key=os.environ.get('LLM_API_KEY', 'local'),
                                 base_url=self.settings.llm_url, timeout=self.settings.timeout, max_retries=0)
@@ -277,6 +321,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                 answer = result.choices[0].message.content or ''
                 usage = result.usage.model_dump() if result.usage else {}
             if not answer.strip():
+                # Boş bir yanıt başarı sayılmaz. Bir kez düzeltme isteği gönderilir;
+                # ikinci boş yanıtta hata yükseltilir. Uydurulmuş sonuç üretilmez.
                 error = 'Empty model response'
                 if not kwargs.get('_empty_retry'):
                     return self.call(serializable+[{'role':'user','content':
@@ -284,12 +330,15 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
                         'using only the information already provided.'}],_empty_retry=True)
                 raise RuntimeError('The language model returned an empty response twice. See events.jsonl.')
             if tool_mode:
+                # Modelin seçtiği action ve arguments ayrıştırılır. Aşağıdaki dönüşüm
+                # yalnızca biçim çevirisidir; hangi aracı seçeceğine LLM karar vermiştir.
                 decision=json.loads(answer)
                 action=decision['action']
                 arguments=decision.get('arguments',{})
                 if action not in actions or not isinstance(arguments,dict):
                     raise ValueError('Model selected an invalid structured action.')
                 if action=='final_answer':
+                    # İşlem sonucu gözlendiğinde, bu turu rapor incelemesiyle kapatır.
                     normalized='Thought: Review the actual tool result.\nFinal Answer: '+decision.get('answer','Reviewed tool report.')
                 else:
                     normalized='Thought: Execute the model-selected action.\nAction: '+action+'\nAction Input: '+json.dumps(arguments)
@@ -300,6 +349,8 @@ Use tools for ALL computations. Never invent measurements or report numbers abse
             error = f'{type(exc).__name__}: {exc}'
             raise
         finally:
+            # finally, API hatasında da çalışır: başarısız çağrılar da gizlenmeden kaydedilir.
+            # Ham yanıt ile CrewAI'ye iletilen biçim ayrı alanlarda tutulur.
             self.event_log.emit('llm_call', self.agent_name, model=self.settings.model,
                                 backend=self.settings.llm_backend, messages=serializable, answer=answer,
                                 duration_seconds=time.perf_counter()-start, error=error,

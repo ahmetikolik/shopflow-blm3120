@@ -1,4 +1,6 @@
 """Capture the real Streamlit UI using a local headless Chromium installation."""
+# Uygulamayı yerelde açıp üç gerçek ekranın görüntüsünü rapor için kaydeder.
+# Playwright, tarayıcıda gezinme/tıklama işlemlerini otomatik yürütür.
 import os
 from pathlib import Path
 import socket
@@ -13,6 +15,7 @@ def main():
     dest=ROOT/'report'/'screenshots'
     dest.mkdir(parents=True,exist_ok=True)
     with socket.socket() as sock:
+        # Boş bir yerel port seçilir; açık başka bir uygulamanın portuyla çakışılmaz.
         sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     out=(ROOT/'artifacts'/'ui_server.log').open('w',encoding='utf-8')
     server=subprocess.Popen([sys.executable,'-m','streamlit','run',str(ROOT/'app.py'),
@@ -28,6 +31,7 @@ def main():
             page=browser.new_page(viewport={'width':1440,'height':1080},device_scale_factor=1)
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
+            # Ekran tam yüklenmeden fotoğraf çekmemek için başlık/düğmeleri bekleriz.
             for _ in range(45):
                 try:
                     page.goto(f'http://127.0.0.1:{port}',timeout=5000)
@@ -52,6 +56,7 @@ def main():
             print('Screenshots:',dest,'page errors:',errors)
             browser.close()
     finally:
+        # Kontrol için açılan Streamlit sunucusu işlem sonunda kapatılır.
         server.terminate()
         try:server.wait(timeout=10)
         except subprocess.TimeoutExpired:server.kill()

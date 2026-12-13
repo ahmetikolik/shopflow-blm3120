@@ -1,4 +1,7 @@
 """Build the submission report exclusively from measured artifacts and source prompts."""
+# Ölçülmüş CSV/JSON sonuçlarından ve gerçek ekran görüntülerinden PDF raporu üretir.
+# Rapor sayıları bu dosyada elle tahmin edilmez; artifacts içindeki kayıtlardan okunur.
+# Bu dosyayı anlatırken: veri hesabı -> CSV/JSON kayıtları -> tablo/grafik/PDF akışı vurgulanabilir.
 import json
 import platform
 from pathlib import Path
@@ -24,6 +27,7 @@ TEAL=colors.HexColor('#188d83')
 LIGHT=colors.HexColor('#eef1f8')
 
 def main():
+    # Windows'un Arial fontları Türkçe adların doğru görünmesi için PDF'e gömülür.
     for name,file in [('Body','arial.ttf'),('Body-Bold','arialbd.ttf')]:
         pdfmetrics.registerFont(TTFont(name,str(Path('C:/Windows/Fonts')/file)))
     pdfmetrics.registerFontFamily('Body',normal='Body',bold='Body-Bold',italic='Body',boldItalic='Body-Bold')
@@ -37,8 +41,10 @@ def main():
     }
     story=[]
     def p(text,kind='body'):
+        # Bir paragrafı seçilen yazı stiliyle rapor sırasına ekleyen küçük yardımcı.
         story.append(Paragraph(text,styles[kind]))
     def table(headers,rows,widths=None):
+        # Sayısal/özet bilgileri aynı biçimde tabloya çevirir; hesaplama yapmaz.
         th=ParagraphStyle('th',parent=styles['small'],textColor=colors.white,fontName='Body-Bold')
         values=[[Paragraph(escape(str(x)),th if i==0 else styles['small']) for x in row] for i,row in enumerate([headers]+rows)]
         tab=Table(values,colWidths=widths or [510/len(headers)]*len(headers),repeatRows=1,hAlign='LEFT')
@@ -49,6 +55,7 @@ def main():
                                 ('BOTTOMPADDING',(0,0),(-1,-1),5),('LINEBELOW',(0,0),(-1,0),1,PURPLE)]))
         story.append(tab);story.append(Spacer(1,9))
     def image(path,width=510,max_height=350):
+        # Görselin en-boy oranını koruyup sayfaya sığdırır.
         path=Path(path)
         if not path.exists():return
         im=Image(str(path))
@@ -56,6 +63,7 @@ def main():
         im.drawWidth,im.drawHeight=im.imageWidth*scale,im.imageHeight*scale
         im.hAlign='LEFT';story.append(im);story.append(Spacer(1,10))
     bench=ROOT/'artifacts'/'benchmark'
+    # Başarı metrikleri kontrollü deneyden; ajan süreleri gerçek LLM doğrulamasından gelir.
     frame=pd.read_csv(bench/'metrics.csv')
     manifest=json.loads((bench/'manifest.json').read_text())
     env=json.loads((ROOT/'artifacts'/'environment.json').read_text())
@@ -225,6 +233,7 @@ def main():
     p('python -m pytest -q<br/>python scripts/run_experiments.py<br/>python scripts/verify_live.py --all-sizes --approve-plan --outliers keep<br/>python scripts/capture_ui.py<br/>python scripts/write_prompts.py<br/>python scripts/build_report.py<br/>python scripts/package_project.py')
     p('All reported classifier values come from artifacts/benchmark/metrics.csv. That directory also contains predictions, tool timings, paired tests, a manifest and plots. Real agent evidence comes only from artifacts/live_verification. Tests using scripted model doubles are explicitly labelled and excluded from LLM performance claims. Source data SHA-256: '+manifest['transformation']['source_sha256'],'small')
     def footer(canvas,doc):
+        # Her sayfanın altına ders/proje bilgisini ve sayfa numarasını çizer.
         canvas.setStrokeColor(PURPLE);canvas.line(42,34,553,34)
         canvas.setFont('Body',7);canvas.setFillColor(NAVY)
         canvas.drawString(42,22,'ShopFlow · BLM3120 · Ahmet Yıldırım / Enes Çetin')
@@ -237,6 +246,7 @@ def main():
     import fitz
     pdf=fitz.open(target)
     first_figure=next(i for i,page in enumerate(pdf) if 'Figures · architecture' in page.get_text())
+    # Yönergedeki üst sınır: ana metin 5 sayfa. Sonraki görsel/kaynak sayfaları eklerdir.
     if first_figure!=5:
         raise RuntimeError(f'The main report must occupy five pages; figures currently begin on page {first_figure+1}.')
     validation=[]

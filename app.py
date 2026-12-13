@@ -1,4 +1,8 @@
 """Run: python -m streamlit run app.py"""
+# SUNUMDA BAŞLANGIÇ NOKTASI: Üç ekranı bu dosya kurar.
+# Veri seti -> kullanıcı veriyi tanır; İş akışı -> ana ajanla konuşur;
+# Sonuçlar -> üç modelin ölçümlerini karşılaştırır.
+# Veri hesapları shopflow klasöründeki modüllere bırakılır; burada ekran ve olaylar yönetilir.
 import io
 import json
 import threading
@@ -12,6 +16,8 @@ from shopflow.config import ROOT, DATA_PATH, SOURCE_URL, STAGES, TITLES, Setting
 from shopflow.data import load_data
 from shopflow.workflow import Workflow
 
+# Sayfa başlığı ve CSS sadece görünümü düzenler; bilimsel ölçümlerin hesabı aşağıdaki
+# tablo/grafik komutlarında yapılmaz, hesaplanmış değerler bu bileşenlere verilir.
 st.set_page_config(page_title='ShopFlow | Purchase intent lab', page_icon='◈', layout='wide')
 st.markdown('''<style>
 .stApp {background: #0c1120;}
@@ -26,6 +32,8 @@ h1,h2,h3 {letter-spacing:-.035em;}
 </style>''', unsafe_allow_html=True)
 
 if 'workflow' not in st.session_state:
+    # Streamlit, her buton/alan değişiminde dosyayı yeniden çalıştırabilir.
+    # session_state sayesinde o kullanıcıya ait çalışma, ajanlar ve bekleyen onay korunur.
     st.session_state.workflow = None
     st.session_state.controller = None
     st.session_state.worker = None
@@ -35,9 +43,11 @@ if 'workflow' not in st.session_state:
     st.session_state.chat_history = []
 
 def busy():
+    # Arka plandaki hesap hâlâ sürüyorsa ayar değiştirme gibi çakışabilecek işleri kapatırız.
     return st.session_state.worker is not None and st.session_state.worker.is_alive()
 
 def zip_outputs(folder):
+    # Sonuçları diske yeni bir ZIP yazmadan, bellekte paketleyip indirme düğmesine verir.
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as archive:
         for path in Path(folder).rglob('*'):
@@ -46,14 +56,19 @@ def zip_outputs(folder):
     return buffer.getvalue()
 
 def start_worker():
+    # Uzun LLM/eğitim işini ayrı bir thread'de yürütürüz; böylece arayüz ilerlemeyi
+    # gösterebilir. Arka plan thread'i Streamlit bileşeni çizmez, Workflow'u günceller.
     w, controller = st.session_state.workflow, st.session_state.controller
     def work():
         try:
             while w.next_stage:
+                # Kullanıcının aykırı kayıt kararına gelince döngüyü durdururuz.
+                # Kullanıcı düğmeye basınca aynı çalışma kaldığı yerden devam eder.
                 if w.next_stage == 'algorithms' and w.outlier_decision is None:
                     w.status = 'awaiting_outlier_approval'
                     w.save()
                     break
+                # Her step çağrısı ana ajan üzerinden yalnızca bir görev ajanını yürütür.
                 controller.step()
         except Exception as exc:
             w.status, w.error = 'error', str(exc)
@@ -64,6 +79,8 @@ def start_worker():
     worker.start()
 
 with st.sidebar:
+    # Sol menü ekranı ve LLM bağlantısını seçer. 'qwen2.5:3b' ajanların dil modelidir;
+    # sonuçlarda karşılaştırılan üç sınıflandırıcı ayrı modellerdir.
     st.markdown('### ◈ ShopFlow')
     st.caption('MULTI-AGENT PURCHASE INTENT LAB')
     page = st.radio('Çalışma alanı', ['Veri seti', 'İş akışı', 'Sonuçlar'], label_visibility='collapsed')
@@ -81,6 +98,9 @@ with st.sidebar:
 st.markdown('<div class="kicker">WEB MINING / SUPERVISED LEARNING</div>', unsafe_allow_html=True)
 
 if page == 'Veri seti':
+    # EKRAN 1: Verinin boyutu, hedef dengesi, kategoriler ve örnek kayıtlar.
+    # Buradaki filtreler tabloyu keşfetmek içindir; eğitim akışı seçili CSV'yi
+    # kendi veri filtreleme ajanıyla hazırlayacaktır.
     st.title('Bir oturum. Satın alma ihtimali.')
     st.markdown('<p class="hero">Ziyaret davranışlarından satın alma niyetini inceleyin. Aynı veri, aynı test kümesi, üç farklı sınıflandırıcı.</p>', unsafe_allow_html=True)
     path = Path(st.session_state.selected_data)
@@ -92,6 +112,7 @@ if page == 'Veri seti':
     except Exception as exc:
         st.error(str(exc)); st.stop()
     cols = st.columns(4)
+    # Revenue 0/1 olduğu için toplamı satın alma sayısını, ortalaması oranını verir.
     for col, label, value in zip(cols, ['Oturum','Özellik','Satın alma','Satın alma oranı'],
                                  [f'{len(df):,}',len(df.columns)-1, f'{int(df.Revenue.sum()):,}',f'{df.Revenue.mean():.1%}']):
         col.metric(label, value)
@@ -118,6 +139,8 @@ if page == 'Veri seti':
         st.dataframe(df.describe(include='all').T, width='stretch')
         st.json(summary)
     with st.expander('Aynı şemada başka bir CSV yükle'):
+        # Yüklenen dosyanın adı içerik özetinden oluşturulur. Ardından aynı zorunlu
+        # sütun şemasına uyup uymadığı load_data ile kontrol edilir.
         uploaded = st.file_uploader('UCI ile aynı 18 sütunu içeren CSV',type='csv',disabled=busy())
         if uploaded and st.button('Dosyayı seç',disabled=busy()):
             if uploaded.size > 20*1024*1024:
@@ -135,6 +158,8 @@ if page == 'Veri seti':
     st.link_button('UCI veri kaynağı',SOURCE_URL)
 
 elif page == 'İş akışı':
+    # EKRAN 2: Kullanıcı sadece ana ajanla iletişim kurar.
+    # Önce doğal dil -> plan; ardından onay -> gerçek çalışma yapılır.
     st.title('Hedefi yaz. Ajanlar çalışsın.')
     st.markdown('<p class="hero">Ana ajan planı sunar, altı görev ajanını sırayla çalıştırır ve raporlarını kontrol eder. Her adımı buradan izleyebilirsiniz.</p>', unsafe_allow_html=True)
     w = st.session_state.workflow
@@ -146,6 +171,7 @@ elif page == 'İş akışı':
             from shopflow.agents import Orchestrator
             with st.spinner('Ana ajan isteği değerlendiriyor…'):
                 if w is None:
+                    # İlk istek yeni bir çalışma ve ona bağlı yedi ajanı oluşturur.
                     w = Workflow(Settings(data_path=st.session_state.selected_data,model=model_name,
                                           llm_url=llm_url,llm_backend=backend))
                     st.session_state.workflow = w
@@ -153,6 +179,7 @@ elif page == 'İş akışı':
                 elif w.settings.model != model_name or w.settings.llm_url != llm_url or w.settings.llm_backend != backend:
                     w.settings.model,w.settings.llm_url,w.settings.llm_backend=model_name,llm_url,backend
                     st.session_state.controller=Orchestrator(w)
+                # Bu çağrı yalnızca plan çıkarır. Henüz veriyi işleyen ajan döngüsü başlamaz.
                 settings, summary = st.session_state.controller.plan(request)
                 st.session_state.pending_plan = (settings,summary,request)
                 st.session_state.chat_history.append(('user',request))
@@ -161,6 +188,8 @@ elif page == 'İş akışı':
             st.error('Plan oluşturulamadı: '+str(exc))
             st.info('Ollama uygulamasının açık olduğunu kontrol edin. Yerel model: qwen2.5:3b. Ayrıntı events.jsonl dosyasına yazılır.')
     if st.session_state.pending_plan:
+        # Planı ve değişecek parametreleri kullanıcı görebilir; onay düğmesi
+        # basılmadan start_worker çağrılmaz.
         settings,summary,original = st.session_state.pending_plan
         st.info(summary)
         st.markdown('**Plan:** Dönüştür → Filtrele ve ayır → Özellik çıkar → Aykırı değer tespit et → 3 modeli çalıştır → Değerlendir')
@@ -171,11 +200,14 @@ elif page == 'İş akışı':
             from shopflow.agents import Orchestrator
             old = w.settings
             if w.completed:
+                # Veri hazırlığını etkileyen ayar değişmişse yeni çalışma gerekir.
+                # Sadece eşik/algoritma ayarları değiştiyse önceki ayrım korunabilir.
                 prep_changed = settings.fraction != old.fraction or settings.outlier_quantile != old.outlier_quantile or settings.data_path != old.data_path
                 if prep_changed:
                     w = Workflow(settings)
                     st.session_state.workflow = w
                 else:
+                    # Hocanın 'son iki ajanı yeniden çalıştır' örneğinin arayüz bağlantısı.
                     w.rerun(threshold=settings.threshold,tree_depth=settings.tree_depth)
                     # A changed exclusion policy always requires a fresh explicit decision below.
                     if settings.remove_outliers != old.remove_outliers:
@@ -191,6 +223,8 @@ elif page == 'İş akışı':
             st.session_state.pending_plan = None
             st.rerun()
     if w is not None and w.status == 'awaiting_outlier_approval' and not busy():
+        # Tespit edilen kayıt sayısını ve süre sınırını araç raporundan gösteririz.
+        # Kullanıcı çıkarma seçerse yalnızca eğitim kopyasında uygulanır.
         report = w.reports['outliers']
         st.warning(f"{report['outliers_found']} eğitim oturumu aykırı olarak işaretlendi. Toplam süre sınırı: {report['duration_cutoff_seconds']:,.1f} saniye. Bu tespit otomatik olarak kayıt silmez.")
         st.caption('Çıkarma yalnızca bu çalışmanın eğitim kopyasına uygulanır. Ham CSV ve test kümesi korunur.')
@@ -201,6 +235,8 @@ elif page == 'İş akışı':
             w.decide_outliers(False); start_worker(); st.rerun()
     @st.fragment(run_every='1s')
     def monitor():
+        # Fragment, bütün sayfayı baştan çizmeden saniyede bir bu bölümü yeniler.
+        # Günlüklerden gerçek başlangıç/rapor mesajları ve LLM çağrı özetleri okunur.
         current = st.session_state.workflow
         if current is None:
             st.caption('Bir görev yazarak ilk çalışmayı başlatın.'); return
@@ -216,6 +252,8 @@ elif page == 'İş akışı':
             columns[i%3].markdown(f'<div class="stage">{badge} <b>{i+1}. {title}</b><br><span class="muted">{detail}</span></div>',unsafe_allow_html=True)
         if current.error: st.error(current.error)
         events=current.log.read()
+        # Sayısal sonuçlar doğrulanmış araç raporundan alınır. Ham model anlatımı,
+        # günlükte inceleme amacıyla saklanır; sonuç tablosunun veri kaynağı araçlardır.
         messages=[e for e in events if e['kind'] in ['agent_start','agent_report','main_report_review','tool_error','workflow_error']]
         with st.expander(f'Ajan mesajları ve raporlar ({len(messages)})',expanded=True):
             for e in messages[-14:]:
@@ -229,11 +267,15 @@ elif page == 'İş akışı':
         if calls: st.dataframe(pd.DataFrame(calls).T.rename_axis('agent'),width='stretch')
         worker=st.session_state.worker
         notice=(str(current.folder),current.status,len(current.completed))
+        # Thread bitince ana sayfayı bir kez yenileriz; örneğin onay düğmeleri görünür.
+        # notice kaydı, aynı bitiş için sonsuz yenileme döngüsü oluşmasını önler.
         if worker is not None and not worker.is_alive() and st.session_state.worker_notice != notice:
             st.session_state.worker_notice=notice
             st.rerun()
     monitor()
     saved_root=ROOT/'artifacts'/'live_verification'
+    # Önceki gerçek çalışmaları sunumda açıp incelemek için kayıtlı durum/günlük okunur.
+    # Bunlar geçmiş çalışmalardır; canlı çalışmanın zaman bilgisi olarak sunulmaz.
     saved_states=sorted(saved_root.glob('size_*/state.json')) if saved_root.exists() else []
     if saved_states:
         with st.expander('Kaydedilmiş gerçek ajan çalışmaları',expanded=w is None):
@@ -257,6 +299,7 @@ elif page == 'İş akışı':
             start_worker(); st.rerun()
 
 else:
+    # EKRAN 3: Güncel ajan çalışması veya önceden ölçülmüş kontrollü deneyler.
     st.title('Aynı test. Üç farklı yaklaşım.')
     st.markdown('<p class="hero">Satın alma sınıfındaki başarıyı, hesaplama maliyetini ve parametre duyarlılığını birlikte değerlendirin.</p>',unsafe_allow_html=True)
     w = st.session_state.workflow
@@ -269,6 +312,8 @@ else:
     source=st.selectbox('Sonuç kaynağı',choices)
     is_benchmark=source=='Kontrollü deneyler'
     if is_benchmark:
+        # Kaydedilmiş 54 ölçüm satırından istenen veri oranı/eşik/aykırı değer
+        # koşulu seçilir. Kaydırıcı burada mevcut sonuçları filtreler.
         all_results=pd.read_csv(benchmark_path)
         a,b,c=st.columns(3)
         fraction=a.select_slider('Eğitim verisi oranı',options=[.1,.5,1.],value=1.,format_func=lambda x:f'{x:.0%}')
@@ -278,6 +323,7 @@ else:
         folder=benchmark_path.parent
         st.caption('Bu panel ölçülmüş hesaplama deneylerini gösterir. LLM/ajan süreleri ayrı ajan günlüklerinde tutulur.')
     else:
+        # Bu oturumdaki ajan çalışması bittiğinde hesaplanmış üç satır kullanılır.
         frame=pd.DataFrame(w.results); folder=w.folder
     cards=st.columns(3)
     for card,(_,row) in zip(cards,frame.iterrows()):
@@ -291,6 +337,7 @@ else:
         st.bar_chart(frame.set_index('algorithm')[['fit_seconds','predict_seconds']],color=['#8588ff','#26c4b1'],height=290)
     st.subheader('Karşılaştırma tablosu')
     columns=['algorithm','train_rows','test_rows','accuracy','precision','recall','f1','f1_ci_low','f1_ci_high','roc_auc','average_precision','runtime_seconds','rss_peak_mb','rss_delta_mb','python_peak_mb']
+    # Aynı üç algoritmanın kalite, süre ve bellek değerlerini yan yana gösteririz.
     st.dataframe(frame[columns],width='stretch',hide_index=True)
     st.caption('Pozitif sınıf: satın alma. RSS, süreç taban belleğini içerir; artış ayrıca verilir. 10 ms örnekleme çok kısa bellek sıçramalarını kaçırabilir. F1 aralığı: sabit model tahminleri üzerinde 1.000 bootstrap örneği.')
     with st.expander('Karışıklık matrisleri',expanded=True):
@@ -303,6 +350,8 @@ else:
         prediction=folder/(f'predictions_{fraction:.1f}_{int(remove)}.csv' if is_benchmark else 'predictions.csv')
         if prediction.exists(): st.dataframe(pd.read_csv(prediction).head(25),width='stretch',hide_index=True)
         significance=folder/'significance.csv'
+        # Kontrollü deney dosyasındaki McNemar testleri 0.5 eşik için hesaplanmıştır.
+        # Canlı çalışmanın dosyası ise o çalışmanın kendi eşiğini kullanır.
         if significance.exists():
             sig=pd.read_csv(significance)
             if is_benchmark: sig=sig[(sig.fraction==fraction)&(sig.remove_outliers==remove)]

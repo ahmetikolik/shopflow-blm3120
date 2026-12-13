@@ -1,4 +1,6 @@
 """Real local-model verification. No scripted/fake provider or fallback is permitted here."""
+# Gerçek Qwen + CrewAI ajanlarının uçtan uca çalıştığını doğrular.
+# DOGRULA.cmd bu dosyayı çağırır. Testlerdeki ScriptedLLM bu akışta kullanılmaz.
 import argparse
 from dataclasses import replace
 import json
@@ -15,6 +17,8 @@ from shopflow.agents import Orchestrator
 from shopflow.storage import write_json
 
 def main():
+    # Komut satırı seçenekleri açık onayları ve seçilecek gerçek modeli belirler.
+    # --all-sizes: %10/%50/%100; --outliers keep: aykırı kayıtları koru.
     parser=argparse.ArgumentParser()
     parser.add_argument('--all-sizes',action='store_true')
     parser.add_argument('--approve-plan',action='store_true',required=True)
@@ -31,6 +35,8 @@ def main():
         for fraction in ([.1,.5,1.] if args.all_sizes else [1.]):
             run_folder=destination/f'size_{fraction:.1f}'
             if run_folder.exists():
+                # Önceki doğrulamayı ayrı klasöre arşivleriz. Taşıma yollarını önce
+                # proje sınırı içinde olduklarını doğrulayarak kontrol ediyoruz.
                 archive=ROOT/'artifacts'/'previous_verification'/time.strftime('%Y%m%d_%H%M%S')/run_folder.name
                 boundary=(ROOT/'artifacts').resolve()
                 if not run_folder.resolve().is_relative_to(boundary) or not archive.resolve().is_relative_to(boundary):
@@ -42,6 +48,8 @@ def main():
             w.log.emit('cli_authorization',approval='Explicit --approve-plan and --outliers '+args.outliers)
             w.approve_plan()
             for stage in STAGES:
+                # Altı aşamanın her birinde ana ajan gerçekten LLM'e danışır.
+                # Algoritma aşamasına geçerken komuttaki keep/remove kararı uygulanır.
                 if stage=='algorithms': w.decide_outliers(args.outliers=='remove')
                 print(f'[{fraction:.0%}] {stage} ...',flush=True)
                 controller.step()
@@ -50,6 +58,7 @@ def main():
             summary.append({'fraction':fraction,'folder':str(w.folder),'status':w.status,
                             'llm':w.log.llm_summary(),
                             'agent_seconds':{k:v.get('agent_seconds') for k,v in w.reports.items()}})
+        # passed, bütün istenen veri boyutlarındaki ajan akışları başarıyla bittiğinde yazılır.
         write_json(destination/'verification.json',{'status':'passed','runs':summary,'provider':'real Ollama','test_double':False})
         print('GERCEK AJAN DOGRULAMASI TAMAMLANDI',flush=True)
     except Exception as exc:

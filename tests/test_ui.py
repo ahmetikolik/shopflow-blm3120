@@ -1,4 +1,6 @@
 from pathlib import Path
+# Streamlit AppTest, üç ekranı ve sonuç seçeneğini tarayıcı açmadan kontrol eder.
+# Gerçek tarayıcı ekran görüntülerini capture_ui.py ayrıca üretir.
 from streamlit.testing.v1 import AppTest
 from shopflow.config import ROOT
 

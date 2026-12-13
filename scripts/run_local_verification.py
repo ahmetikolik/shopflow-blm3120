@@ -1,4 +1,6 @@
 """Run a separate local Ollama process and the verifier in the same execution context."""
+# Ayrı bir Ollama sürecini 11435 portunda açıp doğrulamayı onun üzerinden çalıştırır.
+# Normal uygulamanın varsayılan 11434 portundan ayrıdır; mevcut model dosyalarını kullanır.
 import os
 from pathlib import Path
 import shutil
@@ -12,6 +14,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 
 def main():
+    # Çocuk süreç için ayrı ortam ayarları oluşturulur. OLLAMA_NOPRUNE,
+    # sunucunun kullanılmayan model dosyalarını budamasını kapatır.
     executable=shutil.which('ollama') or str(Path.home()/'AppData/Local/Programs/Ollama/ollama.exe')
     env=os.environ.copy()
     env['OLLAMA_HOST']='127.0.0.1:11435'
@@ -21,6 +25,7 @@ def main():
     server=subprocess.Popen([executable,'serve'],env=env,stdout=log,stderr=log,
                             creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     try:
+        # Sunucu hazır olmadan LLM çağrısı yapılmaması için bağlantı kontrolü.
         for _ in range(20):
             if server.poll() is not None:
                 log.flush()
@@ -32,6 +37,7 @@ def main():
             except Exception:time.sleep(.5)
         else:raise RuntimeError('The isolated local Ollama server could not be reached.')
         if '--interaction-only' in sys.argv:
+            # Sadece doğal dille planlama ve son iki ajanı yeniden çalıştırma deneyi.
             from scripts.check_interaction import main as verify
             verify(url='http://127.0.0.1:11435')
         else:
@@ -40,6 +46,7 @@ def main():
                       '--llm-url','http://127.0.0.1:11435']
             verify()
     finally:
+        # Başarıda da hatada da kendi açtığımız modeli bellekten boşaltıp sunucuyu kapatırız.
         try:
             request=urllib.request.Request('http://127.0.0.1:11435/api/generate',
                 data=json.dumps({'model':'qwen2.5:3b','keep_alive':0}).encode(),

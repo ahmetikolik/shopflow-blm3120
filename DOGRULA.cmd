@@ -1,4 +1,6 @@
 @echo off
+REM Gercek ajanlari uc veri boyutunda kontrol eden teknik dogrulama dosyasi.
+REM Bu komutta plan onayli baslar ve aykiri kayitlar korunur.
 setlocal
 set "PYTHONUTF8=1"
 cd /d "%~dp0"

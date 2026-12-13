@@ -1,4 +1,6 @@
 """Create the named submission archive, excluding caches, failed traces and machine logs."""
+# Kaynak kodu, raporu ve seçili kanıt dosyalarını hocanın istediği isimde ZIP'e toplar.
+# Git verisi, önbellekler, geçici günlükler ve gerçek .env dosyaları pakete alınmaz.
 from pathlib import Path
 import hashlib
 import json
@@ -13,6 +15,7 @@ def main():
     included=[]
     with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
         for path in sorted(ROOT.rglob('*')):
+            # relative, dosyanın proje içindeki yoludur; ZIP içinde de klasör yapısı korunur.
             relative=path.relative_to(ROOT)
             if not path.is_file() or any(part in EXCLUDED for part in relative.parts):continue
             if path.suffix in {'.pyc','.log','.tmp'} or (path.name.startswith('.env') and path.name!='.env.example'):continue
@@ -21,6 +24,7 @@ def main():
             arc=Path('purchase_agents')/relative
             z.write(path,str(arc));included.append(str(arc))
     with zipfile.ZipFile(target) as z:
+        # Arşiv tekrar açılarak bozuk dosya olup olmadığı ve zorunlu iki dosya kontrol edilir.
         assert z.testzip() is None
         assert 'purchase_agents/app.py' in z.namelist()
         assert 'purchase_agents/report/Final_Report.pdf' in z.namelist()

@@ -7,6 +7,10 @@ Ahmet Yıldırım (23011071) · Enes Çetin (22011042)
 Yerel dil modeli kullanan **1 ana + 6 görev ajanı**, üç sınıflandırıcı ve üç ekranlı Streamlit uygulaması.
 Ana ajan ve görev ajanları gerçek `crewai.Agent` nesneleridir. Çalışma sırasında sahte model ya da otomatik kurallı ajan yedeği kullanılmaz.
 
+## Kodu anlatmaya hazırlanma
+
+Kaynak dosyalarda Türkçe açıklama yorumları bulunur. [KOD_ANLATIMI.md](KOD_ANLATIMI.md), dosyaları okuma sırasını, gerçek fonksiyon çağrı akışını, basit metrik örneklerini ve hocanın isteyebileceği değişikliklerin kodda nerede yapılacağını açıklar. Süreli sunum planı için [DEMO.md](DEMO.md) dosyasını da okuyun.
+
 ## Başlatma
 
 1. Python **3.11** ve [Ollama](https://ollama.com/) kurulu olmalı.

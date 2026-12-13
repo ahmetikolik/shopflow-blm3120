@@ -1,6 +1,9 @@
 """Controlled benchmarks use the same computational tools without paying repeated LLM overhead.
 Real agent runtimes and calls are measured separately by the CLI agent runs.
 """
+# Kontrollü deney: bir seferde seçili deney koşullarını karşılaştırırız.
+# Aynı hesaplama fonksiyonlarını doğrudan kullanır; burada ölçülen süreler araç/model
+# süreleridir. Gerçek LLM/ajan süreleri verify_live.py çalışmalarından ayrıca gelir.
 from dataclasses import replace
 from pathlib import Path
 import time
@@ -13,6 +16,7 @@ from .storage import write_json
 from .plots import benchmark_plots, workflow_plots
 
 def benchmark(settings=None, folder=None, progress=None):
+    # Ham veriyi bir kez temizleyip ayırırız. Bütün deneyler aynı test kümesini kullanır.
     settings = settings or Settings()
     folder = Path(folder or ROOT/'artifacts'/'benchmark')
     folder.mkdir(parents=True, exist_ok=True)
@@ -23,6 +27,7 @@ def benchmark(settings=None, folder=None, progress=None):
     rows, stages, significance = [], [], []
     total = time.perf_counter()
     for fraction in [.1, .5, 1.]:
+        # 1. değişken: eğitim verisinin %10, %50 veya %100'ünü kullanmak.
         train = subset_train(base.full_train, fraction, settings.seed)
         start = time.perf_counter()
         _, _, _, feature_report = build_features(train, base.test)
@@ -31,16 +36,22 @@ def benchmark(settings=None, folder=None, progress=None):
         mask, outliers = detect_outliers(train, settings.outlier_quantile)
         outlier_seconds = time.perf_counter()-start
         for remove in [False, True]:
+            # 2. değişken: eğitimde uzun oturumları korumak / çıkarmak.
+            # Her durumda dönüşümler o koşulun seçilmiş eğitim satırlarında öğrenilir.
             selected = train.loc[~mask] if remove else train
             start = time.perf_counter()
             X, Xt, transformer, feature_report = build_features(selected, base.test)
             prep_seconds = time.perf_counter()-start
             probabilities, fit_total, eval_total = {}, 0., 0.
             for name, model in estimators(settings).items():
+                # 3 model x 3 veri boyutu x 2 aykırı değer seçimi = 18 model eğitimi.
                 p, measured = measured_fit(model, X, selected.Revenue, Xt)
                 fit_total += measured['runtime_seconds']
                 probabilities[name] = p
                 for threshold in [.3, .5, .7]:
+                    # 3. değişken: karar eşiği. Sabit olasılıklara üç eşik uygulanır;
+                    # aynı modeli eşik başına tekrar eğitmeye gerek yoktur.
+                    # Bu nedenle 18 eğitimden 54 değerlendirme satırı çıkar.
                     eval_start = time.perf_counter()
                     scores = quality(base.test.Revenue, p, threshold)
                     ci = bootstrap_f1(base.test.Revenue, p, threshold, settings.seed, repetitions=1000)
@@ -62,6 +73,8 @@ def benchmark(settings=None, folder=None, progress=None):
                            'algorithms_seconds':fit_total, 'evaluation_seconds':eval_total,
                            'feature_refit_seconds':prep_seconds,
                            'note':'Computational tool timings; transformation/filtering performed once on full raw data.'})
+    # Sonuçlar CSV, yöntem/ayar bilgileri manifest.json ve görseller ayrı dosyalardır.
+    # Bu kayıtlar raporun yeniden üretilebilmesini sağlar.
     frame = pd.DataFrame(rows)
     frame.to_csv(folder/'metrics.csv', index=False)
     pd.DataFrame(stages).to_csv(folder/'tool_timings.csv', index=False)

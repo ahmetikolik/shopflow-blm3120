@@ -1,4 +1,6 @@
 """Protocol test uses a clearly labelled scripted double, never shipped as a runtime provider."""
+# Bu dosyadaki ScriptedLLM yalnızca otomatik test dublörüdür; gerçek uygulamanın
+# LoggedLLM sınıfı farklıdır. Gerçek Qwen çağrı kanıtları verify_live.py ile alınır.
 import re
 from crewai import BaseLLM
 from shopflow.agents import Orchestrator,normalize_react
@@ -6,6 +8,8 @@ from shopflow.config import Settings, STAGES
 from shopflow.workflow import Workflow
 
 class ScriptedLLM(BaseLLM):
+    # Beklenen araç çağrısı / son yanıt sırasını önceden belirleyerek, ağ bağlantısına
+    # ihtiyaç olmadan gerçek CrewAI ajanlarının yönetim mantığını test ederiz.
     def __init__(self,settings,log,agent_name):
         super().__init__(model='TEST_DOUBLE_NOT_A_LANGUAGE_MODEL')
         self.log,self.agent_name,self.calls=log,agent_name,0
@@ -26,6 +30,7 @@ class ScriptedLLM(BaseLLM):
         return result
 
 def test_seven_real_agent_objects_and_guarded_sequential_protocol(tmp_path):
+    # Yedi ajan nesnesini, sırayı, onayda durmayı ve alt ajanların delegasyon yasağını kontrol eder.
     w=Workflow(Settings(fraction=.1,forest_trees=10),tmp_path/'run')
     c=Orchestrator(w,llm_factory=ScriptedLLM)
     assert len(c.task_agents)==6
@@ -58,6 +63,7 @@ def test_repair_only_explicit_model_selected_tool_call():
         assert 'Final Answer:' not in normalize_react(wrapped,'main_agent')
 
 def test_tool_free_fabricated_report_is_rejected_then_retried(tmp_path):
+    # Bilerek uydurulmuş 99999 satırlık rapor döndürülür; araç çalışmadan kabul edilmemelidir.
     class PrematureLLM(ScriptedLLM):
         def __init__(self,*args):
             super().__init__(*args)
@@ -76,6 +82,7 @@ def test_tool_free_fabricated_report_is_rejected_then_retried(tmp_path):
     assert len(rejected)==1 and rejected[0]['agent']=='filter'
 
 def test_failed_llm_review_cannot_mark_a_stage_complete(tmp_path):
+    # Hesap bitse bile LLM incelemesi hata verirse aşamanın geri alınmasını doğrular.
     import pytest
     class FailedReviewLLM(ScriptedLLM):
         def call(self,messages,**kwargs):

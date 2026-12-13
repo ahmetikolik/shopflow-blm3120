@@ -1,4 +1,6 @@
 import json
+# Veri hazırlığı, onay kapıları ve ölçüm fonksiyonlarının doğruluk kontrolleri.
+# Test isimleri beklenen davranışı anlatır; assert yanlışsa test başarısız olur.
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -14,6 +16,7 @@ def prepared():
     return clean_split(frame, Settings())[:2]
 
 def test_deduplication_and_no_split_overlap(prepared):
+    # Hem satır kimliği hem içerik üzerinden eğitim-test arasında kopya olmadığını doğrular.
     train, test = prepared
     assert not set(train.index) & set(test.index)
     assert not set(pd.util.hash_pandas_object(train, index=False)) & set(pd.util.hash_pandas_object(test, index=False))
@@ -21,6 +24,8 @@ def test_deduplication_and_no_split_overlap(prepared):
     assert abs(train.Revenue.mean()-test.Revenue.mean())<.002
 
 def test_train_only_preprocessing_and_unknown_test_category(prepared):
+    # Test verisini aşırı değiştirsek bile eğitimde öğrenilen ortalama değişmemeli.
+    # Testte görülmeyen bir kategori de dönüştürmeyi bozmamalı.
     train,test=prepared
     _,_,first,_=build_features(train,test)
     changed=test.copy()
@@ -43,6 +48,7 @@ def test_nested_subsets_and_outliers_training_only(prepared):
     assert not set(train.index[mask])&set(test.index)
 
 def test_approval_guards_and_untouched_source(tmp_path):
+    # Onaysız işlem engellenmeli; onaylı çıkarma bile test tablosunu ve ham CSV'yi değiştirmemeli.
     original=DATA_PATH.read_bytes()
     w=Workflow(Settings(fraction=.1,forest_trees=10),tmp_path/'run')
     with pytest.raises(PermissionError): w.execute('transform')
@@ -66,6 +72,7 @@ def test_approval_guards_and_untouched_source(tmp_path):
     assert w.X_train.shape[0]==len(w.train)
 
 def test_metrics_and_paired_correction():
+    # Küçük ve cevabı bilinen örnekle başarı ölçümlerini ve düzeltilmiş p-değerini kontrol eder.
     y=np.array([0,0,1,1])
     scores=quality(y,[.1,.4,.6,.9])
     assert scores['f1']==1 and scores['accuracy']==1
